@@ -1,4 +1,147 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GROWNET
+
+GROWNET is a trust-based community support MVP for senior citizens. It connects
+seniors, family members, and volunteers through role-based UI, mutual contact
+verification, SOS alert simulation, and trust score displays.
+
+## Folder Structure
+
+```text
+src/
+  app/
+    api/sos/route.ts       Basic backend route that simulates an SOS alert
+    dashboard/page.tsx     Role, trust, verification, SOS, activity, and badges
+    login/page.tsx         Login UI structure
+    signup/page.tsx        Signup UI structure with role selection
+    globals.css            Tailwind and global accessibility styles
+    layout.tsx             Root layout and shared navigation
+    page.tsx               Landing page
+  components/
+    ActivityList.tsx       Recent activity list
+    AuthForm.tsx           Shared login/signup form
+    Button.tsx             Reusable button/link component
+    FeatureCard.tsx        Landing page feature card
+    GamificationPanel.tsx  Volunteer points and badges
+    Navbar.tsx             Shared top navigation
+    SOSButton.tsx          Client-side SOS simulation
+    StatusBadge.tsx        Trusted/Not Trusted/Pending badge
+    TrustScoreBar.tsx      Accessible score meter
+    VerificationPanel.tsx  Mutual contact verification UI
+  lib/
+    firebase.ts            Firebase configuration placeholder
+    trustScoring.ts        Concept-level trust scoring function
+  utils/
+    mockData.ts            Demo data for the MVP
+```
+
+## Dataset and Local Database
+
+The app uses five CSV tables, a generated local JSON database, and optional MongoDB:
+
+```text
+users.csv
+contacts.csv
+interaction.csv
+feedback.csv
+sos.csv
+data/grownet-db.json
+```
+
+Regenerate the large demo dataset and local database with:
+
+```bash
+npm.cmd run db:seed
+```
+
+## MongoDB
+
+Create `.env.local` from `.env.example`:
+
+```bash
+MONGODB_URI=mongodb://127.0.0.1:27017
+MONGODB_DB_NAME=grownet
+SESSION_SECRET=replace-with-at-least-32-random-characters
+APP_ORIGIN=http://localhost:3000
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=your-smtp-username
+SMTP_PASSWORD=your-smtp-password
+EMAIL_FROM=GROWNET <no-reply@example.com>
+```
+
+Then seed MongoDB from the generated JSON database:
+
+```bash
+npm.cmd run db:mongo:seed
+```
+
+Account registration, login, and authenticated APIs require MongoDB. The local
+JSON fallback is retained for read-only demo data and is not an account store.
+
+Generate a session secret (PowerShell):
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+Paste the output into `.env.local` as `SESSION_SECRET`, and replace the SMTP
+example values with credentials from your email provider. Registration requires
+working SMTP delivery and an email verification before login. Verification links
+expire after 30 minutes; password reset links expire after 20 minutes. Tokens
+are stored only as SHA-256 hashes and are single-use. Accounts use salted Node.js
+scrypt password hashes; sessions use signed, HTTP-only cookies that expire after
+12 hours. Password reset invalidates existing sessions. The dashboard API derives
+its user from the session.
+The former `/api/users` demo identity picker is disabled.
+
+The SOS endpoint currently persists a demo alert for an authenticated senior;
+it does not contact emergency services or notify real responders.
+
+When `MONGODB_URI` is configured, these APIs use MongoDB:
+
+```text
+POST /api/auth/register
+POST /api/auth/login
+POST /api/auth/logout
+GET  /api/auth/me
+POST /api/auth/verify-email
+POST /api/auth/resend-verification
+POST /api/auth/forgot-password
+POST /api/auth/reset-password
+GET  /api/relationships
+POST /api/relationships
+PATCH /api/relationships
+GET  /api/mutual-connections?userId=<active-connection-id>
+GET  /api/approvals
+POST /api/approvals
+PATCH /api/approvals
+GET  /api/dashboard
+POST /api/sos
+```
+
+## Phase 2: trust relationships and approvals
+
+Relationship requests match a verified email, store only account IDs in the
+relationship graph, and remain pending until the recipient accepts. Either
+person can revoke or block an active edge. Each member controls whether their
+identity can appear in mutual-connection results. The shared count may be shown
+for a directly connected pair; mutual people are returned only when both edges
+grant visibility. Relationship and approval decisions keep timestamped history.
+
+Assistance approval requests are tied to a helper and senior. Senior consent is
+always required. A currently active family edge makes family consent required;
+eligibility is rechecked against current family relationships instead of
+trusting a stale approved status. Approvals can be rejected or revoked. These
+trust signals are context and do not establish identity or guarantee safety.
+
+MongoDB creates indexes for relationships, approval records, and audit history
+when the application connects. The dashboard exposes connection and approval
+controls for senior, family, and volunteer accounts.
+
+Run the auth validation and password hashing tests with `npm test`; run static
+checks with `npm run lint` and `npx tsc --noEmit`.
+
+Without `MONGODB_URI`, the app falls back to `data/grownet-db.json`.
 
 ## Getting Started
 
@@ -6,31 +149,6 @@ First, run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

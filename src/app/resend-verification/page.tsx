@@ -1,0 +1,2 @@
+import RecoveryForm from "@/components/RecoveryForm";
+export default function ResendVerificationPage() { return <main className="min-h-screen bg-[#fff9f4] px-6 pt-28"><div className="mx-auto max-w-xl"><h1 className="text-4xl font-bold text-[#26303f]">Verify your email</h1><p className="mt-3 text-lg text-[#5d6473]">Request another one-time verification link.</p><RecoveryForm mode="resend" /></div></main>; }

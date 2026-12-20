@@ -1,0 +1,2 @@
+import RecoveryForm from "@/components/RecoveryForm";
+export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) { const { token } = await searchParams; return <main className="min-h-screen bg-[#fff9f4] px-6 pt-28"><div className="mx-auto max-w-xl"><h1 className="text-4xl font-bold text-[#26303f]">Verify your email</h1><p className="mt-3 text-lg text-[#5d6473]">Verification links expire after 30 minutes and can only be used once.</p><RecoveryForm mode="verify" token={token} /></div></main>; }

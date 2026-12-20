@@ -1,0 +1,2 @@
+import RecoveryForm from "@/components/RecoveryForm";
+export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) { const { token } = await searchParams; return <main className="min-h-screen bg-[#fff9f4] px-6 pt-28"><div className="mx-auto max-w-xl"><h1 className="text-4xl font-bold text-[#26303f]">Choose a new password</h1><RecoveryForm mode="reset" token={token} /></div></main>; }

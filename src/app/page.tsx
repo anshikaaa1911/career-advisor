@@ -1,103 +1,88 @@
-import Image from "next/image";
+import Button from "@/components/Button";
+import FeatureCard from "@/components/FeatureCard";
+import TrustScoreBar from "@/components/TrustScoreBar";
+import { features } from "@/utils/mockData";
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <main className="min-h-screen pt-24">
+      <section className="bg-[#fff9f4]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-20">
+          <div className="flex flex-col justify-center">
+            <p className="mb-4 text-lg font-semibold text-[#4f6f66]">
+              Community care, verified by people you trust
+            </p>
+            <h1 className="max-w-3xl text-5xl font-bold tracking-normal text-[#26303f] sm:text-6xl">
+              GROWNET keeps seniors connected, supported, and safer.
+            </h1>
+            <p className="mt-6 max-w-2xl text-xl leading-8 text-[#5d6473]">
+              A trust-based support platform for senior citizens, family
+              members, and volunteers with mutual contact verification, SOS
+              alerts, and transparent trust scores.
+            </p>
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+              <Button href="/dashboard" size="lg">
+                View Dashboard
+              </Button>
+              <Button href="/signup" variant="secondary" size="lg">
+                Join GROWNET
+              </Button>
+            </div>
+          </div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          <div className="rounded-[8px] border border-[#eadff2] bg-[#f7f0ff] p-5 shadow-sm">
+            <div className="rounded-[8px] bg-[#fffaf6] p-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-base font-semibold text-[#6b6475]">
+                    Senior profile
+                  </p>
+                  <h2 className="mt-1 text-3xl font-bold text-[#26303f]">
+                    Meera Sharma
+                  </h2>
+                </div>
+                <span className="rounded-full bg-[#d7f2e5] px-4 py-2 text-base font-bold text-[#315c4f]">
+                  Trusted
+                </span>
+              </div>
+              <div className="mt-6">
+                <TrustScoreBar score={86} />
+              </div>
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                {[
+                  ["12", "mutual contacts"],
+                  ["4", "family responders"],
+                  ["2 min", "alert simulation"],
+                ].map(([value, label]) => (
+                  <div
+                    key={label}
+                    className="rounded-[8px] border border-[#eadff2] bg-[#fff5df] p-4"
+                  >
+                    <p className="text-3xl font-bold text-[#26303f]">{value}</p>
+                    <p className="mt-1 text-base text-[#6b6475]">{label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </section>
+
+      <section id="features" className="bg-[#f6fbf7] py-16">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-lg font-semibold text-[#4f6f66]">Core modules</p>
+            <h2 className="mt-2 text-4xl font-bold text-[#26303f]">
+              Built for clarity, speed, and trust.
+            </h2>
+          </div>
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {features.map((feature) => (
+              <FeatureCard key={feature.title} {...feature} />
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

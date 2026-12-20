@@ -1,27 +1,36 @@
 {
-  "name": "career-advisor",
+  "name": "grownet",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "db:seed": "node scripts/generate-dataset.mjs",
+    "db:mongo:seed": "node scripts/seed-mongodb.mjs",
+    "lint": "eslint",
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "jose": "^6.3.1",
+    "mongodb": "^7.2.0",
+    "next": "15.5.3",
+    "nodemailer": "^10.6.8",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "next": "15.5.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "typescript": "^5",
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4",
     "eslint": "^9",
     "eslint-config-next": "15.5.3",
-    "@eslint/eslintrc": "^3"
+    "tailwindcss": "^4",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
   }
 }

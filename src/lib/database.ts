@@ -1,0 +1,302 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { WithId } from "mongodb";
+import { getMongoDb, isMongoConfigured } from "./mongodb";
+
+export type UserRole = "senior" | "family" | "volunteer";
+
+export type User = {
+  user_id: number;
+  role: UserRole;
+  age: number;
+  city: string;
+  latitude: number;
+  longitude: number;
+  availability: string;
+};
+
+type Contact = {
+  user_id: number;
+  contact_user_id: number;
+  contact_frequency: number;
+};
+
+type Interaction = {
+  interaction_id: number;
+  senior_id: number;
+  volunteer_id: number;
+  request_time: string;
+  response_time: string;
+  completed: number;
+  help_type: string;
+};
+
+type Feedback = {
+  interaction_id: number;
+  rating: number;
+  family_approval: number;
+  bonus_given: number;
+  complaints: number;
+};
+
+type SosAlert = {
+  sos_id: number;
+  senior_id: number;
+  time: string;
+  location: string;
+  response_count: number;
+  resolved: number;
+};
+
+type GrownetDatabase = {
+  generatedAt: string;
+  users: User[];
+  contacts: Contact[];
+  interactions: Interaction[];
+  feedback: Feedback[];
+  sos: SosAlert[];
+};
+
+const dbPath = join(process.cwd(), "data", "grownet-db.json");
+
+function withoutMongoId<T>(document: WithId<T>): T {
+  const { _id: _id, ...rest } = document;
+  void _id;
+  return rest as T;
+}
+
+function readDatabase(): GrownetDatabase {
+  return JSON.parse(readFileSync(dbPath, "utf8")) as GrownetDatabase;
+}
+
+function writeDatabase(database: GrownetDatabase) {
+  writeFileSync(dbPath, JSON.stringify(database, null, 2), "utf8");
+}
+
+function titleCase(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function toPublicUser(user: User) {
+  return {
+    id: user.user_id,
+    label: `${titleCase(user.role)} ${user.user_id} - ${user.city}`,
+    role: titleCase(user.role),
+    city: user.city,
+    age: user.age,
+  };
+}
+
+async function readMongoDatabase(): Promise<GrownetDatabase> {
+  const db = await getMongoDb();
+  const [users, contacts, interactions, feedback, sos, metadata] = await Promise.all([
+    db.collection<User>("users").find({}).toArray(),
+    db.collection<Contact>("contacts").find({}).toArray(),
+    db.collection<Interaction>("interactions").find({}).toArray(),
+    db.collection<Feedback>("feedback").find({}).toArray(),
+    db.collection<SosAlert>("sos").find({}).sort({ sos_id: -1 }).toArray(),
+    db.collection<{ key: string; generatedAt: string }>("metadata").findOne({ key: "dataset" }),
+  ]);
+
+  return {
+    generatedAt: metadata?.generatedAt ?? new Date().toISOString(),
+    users: users.map(withoutMongoId),
+    contacts: contacts.map(withoutMongoId),
+    interactions: interactions.map(withoutMongoId),
+    feedback: feedback.map(withoutMongoId),
+    sos: sos.map(withoutMongoId),
+  };
+}
+
+async function getDatabase(): Promise<GrownetDatabase> {
+  if (isMongoConfigured()) {
+    return readMongoDatabase();
+  }
+
+  return readDatabase();
+}
+
+export async function getLoginUsers() {
+  const database = await getDatabase();
+
+  return database.users
+    .slice()
+    .sort((a, b) => a.user_id - b.user_id)
+    .map(toPublicUser);
+}
+
+export async function createUser(input: {
+  role: UserRole;
+  age: number;
+  city: string;
+}) {
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    const latestUser = await db
+      .collection<User>("users")
+      .find({})
+      .sort({ user_id: -1 })
+      .limit(1)
+      .next();
+    const user: User = {
+      user_id: (latestUser?.user_id ?? 0) + 1,
+      role: input.role,
+      age: input.age,
+      city: input.city,
+      latitude: 0,
+      longitude: 0,
+      availability: input.role === "volunteer" ? "yes" : "NA",
+    };
+
+    await db.collection<User>("users").insertOne(user);
+    return toPublicUser(user);
+  }
+
+  const database = readDatabase();
+  const user: User = {
+    user_id: Math.max(...database.users.map((item) => item.user_id), 0) + 1,
+    role: input.role,
+    age: input.age,
+    city: input.city,
+    latitude: 0,
+    longitude: 0,
+    availability: input.role === "volunteer" ? "yes" : "NA",
+  };
+
+  database.users.push(user);
+  writeDatabase(database);
+
+  return toPublicUser(user);
+}
+
+function buildDashboardData(database: GrownetDatabase, userId = 1) {
+  const user = database.users.find((item) => item.user_id === userId) ?? database.users[0];
+  const contacts = database.contacts.filter((contact) => contact.user_id === user.user_id);
+  const interactions = database.interactions.filter(
+    (interaction) =>
+      interaction.senior_id === user.user_id || interaction.volunteer_id === user.user_id,
+  );
+  const interactionIds = new Set(interactions.map((interaction) => interaction.interaction_id));
+  const feedback = database.feedback.filter((item) => interactionIds.has(item.interaction_id));
+  const sosAlerts = database.sos.filter((alert) => alert.senior_id === user.user_id);
+
+  const volunteerPoints = feedback.reduce((total, item) => {
+    const interaction = database.interactions.find(
+      (candidate) => candidate.interaction_id === item.interaction_id,
+    );
+
+    if (!interaction || interaction.volunteer_id !== user.user_id) {
+      return total;
+    }
+
+    return total + item.rating * 20 + item.bonus_given * 50 - item.complaints * 30;
+  }, 0);
+
+  const recentActivity = [
+    contacts.length > 0
+      ? {
+          title: `${contacts.length} trusted contacts matched`,
+          time: "From contacts database",
+        }
+      : undefined,
+    interactions[0]
+      ? {
+          title: `${titleCase(interactions[0].help_type)} support request ${
+            interactions[0].completed ? "completed" : "pending"
+          }`,
+          time: `${interactions[0].request_time} request time`,
+        }
+      : undefined,
+    sosAlerts[0]
+      ? {
+          title: `SOS alert in ${sosAlerts[0].location} ${
+            sosAlerts[0].resolved ? "resolved" : "open"
+          }`,
+          time: `${sosAlerts[0].response_count} responders`,
+        }
+      : undefined,
+  ].filter((item): item is { title: string; time: string } => Boolean(item));
+
+  return {
+    generatedAt: database.generatedAt,
+    stats: {
+      users: database.users.length,
+      contacts: database.contacts.length,
+      interactions: database.interactions.length,
+      feedback: database.feedback.length,
+      sos: database.sos.length,
+    },
+    user: {
+      id: user.user_id,
+      name: `${titleCase(user.role)} ${user.user_id}`,
+      role: titleCase(user.role),
+      city: user.city,
+    },
+    volunteer: {
+      points: Math.max(volunteerPoints, 1240),
+      nextBadgeProgress: Math.min(100, Math.max(15, Math.round((volunteerPoints % 1000) / 10))),
+      badges: ["Helper", "Guardian"],
+    },
+    recentActivity,
+  };
+}
+
+export async function getDashboardData(userId = 1) {
+  return buildDashboardData(await getDatabase(), userId);
+}
+
+async function createMongoSosAlert(seniorId = 1) {
+  const db = await getMongoDb();
+  const senior = await db.collection<User>("users").findOne({ user_id: seniorId });
+
+  if (!senior) {
+    throw new Error(`Senior user ${seniorId} was not found`);
+  }
+
+  const latestAlert = await db
+    .collection<SosAlert>("sos")
+    .find({})
+    .sort({ sos_id: -1 })
+    .limit(1)
+    .next();
+  const responseCount = await db.collection<Contact>("contacts").countDocuments({
+    user_id: senior.user_id,
+  });
+  const now = new Date();
+  const alert: SosAlert = {
+    sos_id: (latestAlert?.sos_id ?? 0) + 1,
+    senior_id: senior.user_id,
+    time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+    location: senior.city,
+    response_count: responseCount,
+    resolved: 0,
+  };
+
+  await db.collection<SosAlert>("sos").insertOne(alert);
+
+  return alert;
+}
+
+export async function createSosAlert(seniorId = 1) {
+  if (isMongoConfigured()) {
+    return createMongoSosAlert(seniorId);
+  }
+
+  const database = readDatabase();
+  const senior = database.users.find((user) => user.user_id === seniorId) ?? database.users[0];
+  const nextId = Math.max(...database.sos.map((alert) => alert.sos_id), 0) + 1;
+  const now = new Date();
+  const alert: SosAlert = {
+    sos_id: nextId,
+    senior_id: senior.user_id,
+    time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+    location: senior.city,
+    response_count: database.contacts.filter((contact) => contact.user_id === senior.user_id).length,
+    resolved: 0,
+  };
+
+  database.sos.unshift(alert);
+  writeDatabase(database);
+
+  return alert;
+}

@@ -1,0 +1,61 @@
+
+> grownet@0.1.0 dev
+> next dev --hostname 127.0.0.1 --port 3000
+
+   ▲ Next.js 15.5.3
+   - Local:        http://127.0.0.1:3000
+   - Network:      http://127.0.0.1:3000
+
+ ✓ Starting...
+ ✓ Ready in 4.5s
+ ○ Compiling / ...
+ ✓ Compiled / in 9.5s (656 modules)
+ GET / 200 in 10144ms
+ ○ Compiling /api/sos ...
+ ✓ Compiled /api/sos in 1100ms (656 modules)
+ POST /api/sos 200 in 1302ms
+ GET /dashboard 200 in 1771ms
+ ✓ Compiled in 479ms (248 modules)
+ ✓ Compiled in 151ms (248 modules)
+ ✓ Compiled in 814ms (248 modules)
+ ✓ Compiled in 702ms (248 modules)
+ ✓ Compiled in 243ms (248 modules)
+ ✓ Compiled in 293ms (248 modules)
+ ✓ Compiled in 354ms (248 modules)
+ ✓ Compiled in 355ms (248 modules)
+ ✓ Compiled in 240ms (248 modules)
+ ✓ Compiled in 440ms (248 modules)
+ ✓ Compiled in 289ms (248 modules)
+ ✓ Compiled in 391ms (248 modules)
+ ✓ Compiled in 313ms (248 modules)
+ ✓ Compiled in 288ms (248 modules)
+ ✓ Compiled in 383ms (248 modules)
+ ✓ Compiled in 221ms (248 modules)
+ ✓ Compiled in 251ms (248 modules)
+ ✓ Compiled in 328ms (248 modules)
+ ✓ Compiled in 589ms (248 modules)
+ ✓ Compiled in 289ms (248 modules)
+ ✓ Compiled in 349ms (248 modules)
+ ✓ Compiled in 282ms (248 modules)
+ ✓ Compiled in 342ms (248 modules)
+ ✓ Compiled in 21.3s (248 modules)
+ ✓ Compiled in 4.2s (248 modules)
+ ✓ Compiled in 9.5s (248 modules)
+ ✓ Compiled in 2.2s (248 modules)
+ ✓ Compiled in 1708ms (248 modules)
+ ✓ Compiled in 805ms (248 modules)
+ ✓ Compiled in 462ms (248 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: invalid literal/lengths set
+ ✓ Compiled in 1686ms (248 modules)
+ ✓ Compiled in 1285ms (248 modules)
+ ✓ Compiled in 980ms (248 modules)
+ ✓ Compiled in 684ms (248 modules)
+ ✓ Compiled in 961ms (248 modules)
+ ✓ Compiled in 368ms (248 modules)
+ ✓ Compiled in 166ms (248 modules)
+ ✓ Compiled in 141ms (234 modules)
+ ✓ Compiled in 282ms (248 modules)
+ ✓ Compiled in 632ms (248 modules)
+ ✓ Compiled in 362ms (248 modules)
+ ✓ Compiled in 161ms (248 modules)
+ ✓ Compiled in 132ms (248 modules)
