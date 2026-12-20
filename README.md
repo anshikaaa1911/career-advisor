@@ -67,6 +67,8 @@ SMTP_PORT=587
 SMTP_USER=your-smtp-username
 SMTP_PASSWORD=your-smtp-password
 EMAIL_FROM=GROWNET <no-reply@example.com>
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=replace-with-browser-restricted-maps-key
+GOOGLE_ROUTES_API_KEY=replace-with-server-only-routes-key
 ```
 
 Then seed MongoDB from the generated JSON database:
@@ -115,6 +117,18 @@ GET  /api/mutual-connections?userId=<active-connection-id>
 GET  /api/approvals
 POST /api/approvals
 PATCH /api/approvals
+GET  /api/location
+PUT  /api/location
+GET  /api/nearby-volunteers?radiusMeters=15000
+POST /api/routes/eta
+GET  /api/help-requests
+POST /api/help-requests
+PATCH /api/help-requests/<object-id>
+GET  /api/notifications
+PATCH /api/notifications
+GET  /api/sos
+POST /api/sos
+PATCH /api/sos/<incident-id>
 GET  /api/dashboard
 POST /api/sos
 ```
@@ -137,6 +151,35 @@ trust signals are context and do not establish identity or guarantee safety.
 MongoDB creates indexes for relationships, approval records, and audit history
 when the application connects. The dashboard exposes connection and approval
 controls for senior, family, and volunteer accounts.
+
+## Phase 3: location and nearby volunteers
+
+Browser geolocation is requested only after the user selects the share action.
+MongoDB stores one GeoJSON point rounded to four decimal places and the account
+IDs allowed to see it. Disabling sharing removes the point. A `2dsphere` index
+supports bounded nearby searches. Seniors see only volunteers who are available,
+currently eligible to help, and explicitly shared their location with that
+senior.
+
+The nearby list and distance search work without Google credentials. For map
+tiles and markers, configure `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` with browser
+referrer restrictions and only the Maps JavaScript API enabled. Driving time
+estimates require `GOOGLE_ROUTES_API_KEY`, kept server-side and restricted to
+the Routes API. Without those keys, the app does not invent map data or ETAs.
+
+## Phase 4: assistance and incidents
+
+Senior accounts can create assistance requests. Only directly connected users
+with current assistance approval can accept; an atomic MongoDB state transition
+allows one helper to claim an open request. Assigned helpers can start and
+complete work, while seniors can cancel or close requests. Notifications are
+stored per recipient and the dashboard polls for updates every 20 seconds.
+
+SOS creates a persistent incident and notifies eligible connected family
+members and volunteers. One connected responder can claim an open incident;
+the senior or assigned responder can resolve it. This coordinates GROWNET
+accounts only and does not contact emergency services. It works without AI or
+third-party routing services.
 
 Run the auth validation and password hashing tests with `npm test`; run static
 checks with `npm run lint` and `npx tsc --noEmit`.

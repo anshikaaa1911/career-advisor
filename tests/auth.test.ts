@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { accountSchema, emailInputSchema, loginSchema, passwordResetSchema } from "../src/lib/authValidation";
 import { hashPassword, verifyPassword } from "../src/lib/password";
 import { assistanceEligible, sharedNeighbours } from "../src/lib/trustRules";
+import { locationUpdateSchema } from "../src/lib/locationValidation";
+import { nextHelpStatus } from "../src/lib/assistanceRules";
 
 test("account input normalizes email and rejects weak or out-of-range values", () => {
   const valid = accountSchema.safeParse({ email: "  SENIOR@example.com ", password: "a-long-safe-password", role: "senior", age: 70, city: "Pune" });
@@ -37,4 +39,19 @@ test("eligibility requires senior approval and family approval when required", (
   assert.equal(assistanceEligible(true, false, false), true);
   assert.equal(assistanceEligible(true, true, false), false);
   assert.equal(assistanceEligible(true, true, true), true);
+});
+
+test("location sharing validates coordinates and bounds the viewer list", () => {
+  assert.equal(locationUpdateSchema.safeParse({ enabled: true, latitude: 28.6, longitude: 77.2, allowedUserIds: [2] }).success, true);
+  assert.equal(locationUpdateSchema.safeParse({ enabled: true, latitude: 91, longitude: 0 }).success, false);
+  assert.equal(locationUpdateSchema.safeParse({ enabled: true, allowedUserIds: [] }).success, false);
+});
+
+test("help requests permit only valid role-bound lifecycle transitions", () => {
+  assert.equal(nextHelpStatus("open", "accept", false, false), "assigned");
+  assert.equal(nextHelpStatus("open", "accept", true, false), null);
+  assert.equal(nextHelpStatus("assigned", "start", false, true), "in_progress");
+  assert.equal(nextHelpStatus("assigned", "start", false, false), null);
+  assert.equal(nextHelpStatus("in_progress", "complete", true, false), "completed");
+  assert.equal(nextHelpStatus("completed", "cancel", true, false), null);
 });

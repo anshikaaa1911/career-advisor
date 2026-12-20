@@ -25,7 +25,7 @@ export default function SOSButton({ onAlertSent }: SOSButtonProps) {
     <div className="rounded-[8px] border border-[#ffd0d0] bg-[#fff0f0] p-6">
       <p className="text-2xl font-black text-[#6d2b31]">Emergency SOS</p>
       <p className="mt-2 text-lg leading-7 text-[#6d2b31]">
-        Simulates an alert to verified family members and nearby volunteers.
+        Creates an in-app incident and notifies eligible connected contacts. This does not contact emergency services.
       </p>
       <Button
         type="button"
@@ -39,7 +39,7 @@ export default function SOSButton({ onAlertSent }: SOSButtonProps) {
       </Button>
       {status === "sent" ? (
         <p className="mt-4 rounded-[8px] bg-[#fffaf6] p-4 text-lg font-bold text-[#6d2b31]">
-          Alert simulated. Family responders have been notified.
+          Incident created. Eligible connected contacts received an in-app notification.
         </p>
       ) : null}
     </div>

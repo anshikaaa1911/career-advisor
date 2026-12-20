@@ -3,7 +3,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { getMongoDb } from "./mongodb";
+import { getMongoDb, nextSequence } from "./mongodb";
 import { sendAccountEmail } from "./email";
 import { accountSchema, loginSchema } from "./authValidation";
 import type { z } from "zod";
@@ -100,13 +100,8 @@ export async function registerAccount(input: z.infer<typeof accountSchema>): Pro
   if (exists) throw new Error("EMAIL_IN_USE");
 
   const latest = await users.find({}).sort({ user_id: -1 }).limit(1).next();
-  const sequence = await db.collection<{ _id: string; value: number }>("sequences").findOneAndUpdate(
-    { _id: "user_id" },
-    { $max: { value: latest?.user_id ?? 0 }, $inc: { value: 1 } },
-    { upsert: true, returnDocument: "after" },
-  );
   const account: Account = {
-    user_id: sequence?.value ?? (latest?.user_id ?? 0) + 1,
+    user_id: await nextSequence("user_id", latest?.user_id ?? 0),
     email,
     passwordHash: await hashPassword(input.password),
     emailVerified: false,

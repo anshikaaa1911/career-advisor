@@ -5,6 +5,8 @@ import ActivityList from "@/components/ActivityList";
 import GamificationPanel from "@/components/GamificationPanel";
 import SOSButton from "@/components/SOSButton";
 import TrustConnections from "@/components/TrustConnections";
+import LocationPanel from "@/components/LocationPanel";
+import AssistanceCenter from "@/components/AssistanceCenter";
 
 type DashboardData = {
   generatedAt: string;
@@ -99,6 +101,8 @@ export default function DashboardClient() {
         </section>
 
         <TrustConnections role={data.user.role} />
+        <LocationPanel role={data.user.role} />
+        <AssistanceCenter role={data.user.role} userId={data.user.id} />
         <div className="mt-5"><GamificationPanel stats={data.volunteer} /></div>
 
         <div className="mt-5">
