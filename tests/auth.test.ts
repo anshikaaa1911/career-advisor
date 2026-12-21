@@ -5,6 +5,7 @@ import { hashPassword, verifyPassword } from "../src/lib/password";
 import { assistanceEligible, sharedNeighbours } from "../src/lib/trustRules";
 import { locationUpdateSchema } from "../src/lib/locationValidation";
 import { nextHelpStatus } from "../src/lib/assistanceRules";
+import { retrieveKnowledge } from "../src/lib/knowledgeBase";
 
 test("account input normalizes email and rejects weak or out-of-range values", () => {
   const valid = accountSchema.safeParse({ email: "  SENIOR@example.com ", password: "a-long-safe-password", role: "senior", age: 70, city: "Pune" });
@@ -54,4 +55,10 @@ test("help requests permit only valid role-bound lifecycle transitions", () => {
   assert.equal(nextHelpStatus("assigned", "start", false, false), null);
   assert.equal(nextHelpStatus("in_progress", "complete", true, false), "completed");
   assert.equal(nextHelpStatus("completed", "cancel", true, false), null);
+});
+
+test("RAG retrieval grounds product questions in the matching GROWNET guide", () => {
+  assert.equal(retrieveKnowledge("How do I stop sharing my location?", 1)[0]?.id, "location");
+  assert.equal(retrieveKnowledge("Can this call emergency services?", 1)[0]?.id, "sos");
+  assert.equal(retrieveKnowledge("Tell me a joke about a purple dragon", 2).length, 0);
 });

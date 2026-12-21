@@ -69,6 +69,8 @@ SMTP_PASSWORD=your-smtp-password
 EMAIL_FROM=GROWNET <no-reply@example.com>
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=replace-with-browser-restricted-maps-key
 GOOGLE_ROUTES_API_KEY=replace-with-server-only-routes-key
+OPENAI_API_KEY=replace-with-server-only-openai-key
+OPENAI_MODEL=gpt-6.3-astra
 ```
 
 Then seed MongoDB from the generated JSON database:
@@ -129,6 +131,8 @@ PATCH /api/notifications
 GET  /api/sos
 POST /api/sos
 PATCH /api/sos/<incident-id>
+POST /api/assistant
+POST /api/assistant/confirm
 GET  /api/dashboard
 POST /api/sos
 ```
@@ -181,8 +185,37 @@ the senior or assigned responder can resolve it. This coordinates GROWNET
 accounts only and does not contact emergency services. It works without AI or
 third-party routing services.
 
+## Phase 5: controlled assistant
+
+The dashboard assistant uses retrieval-augmented generation: a small curated
+GROWNET guide is searched with a local BM25-style lexical retriever, and the top
+three relevant passages ground the model response. The guide covers product
+workflows and safety boundaries; it is not a medical knowledge base. The OpenAI
+Responses API uses strict function schemas and a small server-side tool
+allowlist. Tools can read the signed-in user's request statuses and
+location-sharing state; senior accounts can also search nearby eligible
+volunteers. Request creation is prepared as a five-minute confirmation and
+occurs only after an explicit user action. The assistant has no raw database
+tool and cannot create, accept, or resolve SOS incidents.
+
+Assistant turns are scoped to the authenticated account and expire after two
+hours. Requests set `store: false`; the application's short-lived conversation
+record is stored in MongoDB for context and expires through a TTL index. The UI
+discloses that messages are sent to OpenAI. Configure `OPENAI_API_KEY` on the
+server; `OPENAI_MODEL` is optional and defaults to `gpt-6.3-astra`. API usage is
+billed separately by OpenAI and is not included with ChatGPT access.
+
 Run the auth validation and password hashing tests with `npm test`; run static
 checks with `npm run lint` and `npx tsc --noEmit`.
+
+## Phase 6: offline data science and ML
+
+The Python pipeline validates the five CSV tables, produces EDA and contact
+graph summaries, builds non-sensitive candidate features, evaluates an
+exploratory recommendation baseline with senior-level train/test separation,
+and identifies anomaly review candidates. It is batch-only and does not feed
+the application or make live assignments. Setup, commands, and data limits are
+documented in [intelligence-service/README.md](intelligence-service/README.md).
 
 Without `MONGODB_URI`, the app falls back to `data/grownet-db.json`.
 
