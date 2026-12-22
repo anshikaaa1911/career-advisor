@@ -180,17 +180,20 @@ function buildDashboardData(database: GrownetDatabase, userId = 1) {
   const feedback = database.feedback.filter((item) => interactionIds.has(item.interaction_id));
   const sosAlerts = database.sos.filter((alert) => alert.senior_id === user.user_id);
 
-  const volunteerPoints = feedback.reduce((total, item) => {
+  const volunteerFeedback = feedback.filter((item) => {
     const interaction = database.interactions.find(
       (candidate) => candidate.interaction_id === item.interaction_id,
     );
-
-    if (!interaction || interaction.volunteer_id !== user.user_id) {
-      return total;
-    }
-
-    return total + item.rating * 20 + item.bonus_given * 50 - item.complaints * 30;
-  }, 0);
+    return interaction?.volunteer_id === user.user_id;
+  });
+  const volunteerPoints = volunteerFeedback.reduce((total, item) =>
+    total + Math.max(0, item.rating * 20 + item.bonus_given * 50 - item.complaints * 30), 0);
+  const completedVolunteerInteractions = interactions.filter((item) => item.volunteer_id === user.user_id && item.completed === 1).length;
+  const badges = user.role !== "volunteer" ? [] : [
+    ...(completedVolunteerInteractions >= 1 ? ["Helper"] : []),
+    ...(completedVolunteerInteractions >= 5 ? ["Super Helper"] : []),
+    ...(completedVolunteerInteractions >= 20 && volunteerFeedback.length >= 10 ? ["Guardian"] : []),
+  ];
 
   const recentActivity = [
     contacts.length > 0
@@ -225,6 +228,10 @@ function buildDashboardData(database: GrownetDatabase, userId = 1) {
       interactions: database.interactions.length,
       feedback: database.feedback.length,
       sos: database.sos.length,
+      seniors: database.users.filter((item) => item.role === "senior").length,
+      volunteers: database.users.filter((item) => item.role === "volunteer").length,
+      completed: database.interactions.filter((item) => item.completed === 1).length,
+      appreciation: database.feedback.filter((item) => item.rating >= 4 && item.complaints === 0).length,
     },
     user: {
       id: user.user_id,
@@ -233,9 +240,11 @@ function buildDashboardData(database: GrownetDatabase, userId = 1) {
       city: user.city,
     },
     volunteer: {
-      points: Math.max(volunteerPoints, 1240),
-      nextBadgeProgress: Math.min(100, Math.max(15, Math.round((volunteerPoints % 1000) / 10))),
-      badges: ["Helper", "Guardian"],
+      points: user.role === "volunteer" ? volunteerPoints : 0,
+      nextBadgeProgress: user.role === "volunteer" ? Math.min(100, Math.round((completedVolunteerInteractions / 5) * 100)) : 0,
+      badges,
+      completedAssistance: completedVolunteerInteractions,
+      recognitionCount: volunteerFeedback.filter((item) => item.rating >= 4 && item.complaints === 0).length,
     },
     recentActivity,
   };

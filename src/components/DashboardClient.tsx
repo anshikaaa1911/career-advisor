@@ -8,6 +8,7 @@ import TrustConnections from "@/components/TrustConnections";
 import LocationPanel from "@/components/LocationPanel";
 import AssistanceCenter from "@/components/AssistanceCenter";
 import CommunityAssistant from "@/components/CommunityAssistant";
+import GrownetWorld from "@/components/GrownetWorld";
 
 type DashboardData = {
   generatedAt: string;
@@ -17,6 +18,10 @@ type DashboardData = {
     interactions: number;
     feedback: number;
     sos: number;
+    seniors: number;
+    volunteers: number;
+    completed: number;
+    appreciation: number;
   };
   user: {
     id: number;
@@ -105,7 +110,8 @@ export default function DashboardClient() {
         <LocationPanel role={data.user.role} />
         <AssistanceCenter role={data.user.role} userId={data.user.id} />
         <CommunityAssistant />
-        <div className="mt-5"><GamificationPanel stats={data.volunteer} /></div>
+        <GrownetWorld stats={{ seniors: data.stats.seniors, volunteers: data.stats.volunteers, completed: data.stats.completed, appreciation: data.stats.appreciation }} />
+        {data.user.role === "Volunteer" ? <div className="mt-5"><GamificationPanel stats={data.volunteer} /></div> : null}
 
         <div className="mt-5">
           <ActivityList items={data.recentActivity} />
