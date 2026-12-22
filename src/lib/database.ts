@@ -55,6 +55,7 @@ type GrownetDatabase = {
   interactions: Interaction[];
   feedback: Feedback[];
   sos: SosAlert[];
+  community?: { openRequests: number; completedRequests: number; cancelledRequests: number };
 };
 
 const dbPath = join(process.cwd(), "data", "grownet-db.json");
@@ -89,14 +90,18 @@ function toPublicUser(user: User) {
 
 async function readMongoDatabase(): Promise<GrownetDatabase> {
   const db = await getMongoDb();
-  const [users, contacts, interactions, feedback, sos, metadata] = await Promise.all([
+  const [users, contacts, interactions, feedback, sos, metadata, requests] = await Promise.all([
     db.collection<User>("users").find({}).toArray(),
     db.collection<Contact>("contacts").find({}).toArray(),
     db.collection<Interaction>("interactions").find({}).toArray(),
     db.collection<Feedback>("feedback").find({}).toArray(),
     db.collection<SosAlert>("sos").find({}).sort({ sos_id: -1 }).toArray(),
     db.collection<{ key: string; generatedAt: string }>("metadata").findOne({ key: "dataset" }),
+    db.collection<{ status: string }>("help_requests").aggregate<{ _id: string; count: number }>([
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]).toArray(),
   ]);
+  const requestCounts = Object.fromEntries(requests.map((item) => [item._id, item.count]));
 
   return {
     generatedAt: metadata?.generatedAt ?? new Date().toISOString(),
@@ -105,6 +110,11 @@ async function readMongoDatabase(): Promise<GrownetDatabase> {
     interactions: interactions.map(withoutMongoId),
     feedback: feedback.map(withoutMongoId),
     sos: sos.map(withoutMongoId),
+    community: {
+      openRequests: requestCounts.open ?? 0,
+      completedRequests: requestCounts.completed ?? 0,
+      cancelledRequests: requestCounts.cancelled ?? 0,
+    },
   };
 }
 
@@ -232,6 +242,9 @@ function buildDashboardData(database: GrownetDatabase, userId = 1) {
       volunteers: database.users.filter((item) => item.role === "volunteer").length,
       completed: database.interactions.filter((item) => item.completed === 1).length,
       appreciation: database.feedback.filter((item) => item.rating >= 4 && item.complaints === 0).length,
+      openRequests: database.community?.openRequests ?? 0,
+      completedRequests: database.community?.completedRequests ?? database.interactions.filter((item) => item.completed === 1).length,
+      cancelledRequests: database.community?.cancelledRequests ?? 0,
     },
     user: {
       id: user.user_id,

@@ -11,6 +11,20 @@
 
 The Python batch pipeline is documented separately at `intelligence-service/README.md`; it is not an online recommendation API.
 
+## Docker Compose
+
+With Docker Compose installed, create a local `.env` file with a strong random
+`SESSION_SECRET` and `MONGO_ROOT_PASSWORD`, then run:
+
+```powershell
+docker compose up --build
+```
+
+The app is bound to `127.0.0.1:3000`; MongoDB data persists in a named volume.
+The Compose setup is a local convenience and uses the MongoDB root account for
+the app connection. Create a least-privilege database user and managed secret
+configuration before any shared or production deployment.
+
 ## Hosting checklist
 
 - Next.js can be hosted on a Node-compatible platform such as Vercel. MongoDB should use a managed deployment with authentication, TLS, backups, and restricted network access.

@@ -22,6 +22,9 @@ type DashboardData = {
     volunteers: number;
     completed: number;
     appreciation: number;
+    openRequests: number;
+    completedRequests: number;
+    cancelledRequests: number;
   };
   user: {
     id: number;
@@ -110,7 +113,7 @@ export default function DashboardClient() {
         <LocationPanel role={data.user.role} />
         <AssistanceCenter role={data.user.role} userId={data.user.id} />
         <CommunityAssistant />
-        <GrownetWorld stats={{ seniors: data.stats.seniors, volunteers: data.stats.volunteers, completed: data.stats.completed, appreciation: data.stats.appreciation }} />
+        <GrownetWorld stats={{ seniors: data.stats.seniors, volunteers: data.stats.volunteers, completed: data.stats.completedRequests, openRequests: data.stats.openRequests, appreciation: data.stats.appreciation }} />
         {data.user.role === "Volunteer" ? <div className="mt-5"><GamificationPanel stats={data.volunteer} /></div> : null}
 
         <div className="mt-5">

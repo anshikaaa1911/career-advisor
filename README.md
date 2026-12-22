@@ -236,6 +236,12 @@ document controls and remaining review work. They do not certify the system or
 replace provider-backed integration tests, an independent security review, or
 deployment-specific configuration.
 
+Architecture, route inventory, schema notes, assistant design, and contribution
+guidance are in [ARCHITECTURE.md](ARCHITECTURE.md),
+[API_DOCUMENTATION.md](API_DOCUMENTATION.md),
+[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md),
+[AI_AGENT_DESIGN.md](AI_AGENT_DESIGN.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Without `MONGODB_URI`, the app falls back to `data/grownet-db.json`.
 
 ## Getting Started
