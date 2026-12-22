@@ -1,6 +1,6 @@
 type WorldStats = { seniors: number; volunteers: number; completed: number; appreciation: number };
 
-const symbols = ["⌂", "✋", "✦", "⌂", "✋", "✦", "⌂", "✋", "✦"];
+const symbols = ["Household", "Helper", "Appreciation", "Household", "Helper", "Appreciation", "Household", "Helper", "Appreciation"];
 
 export default function GrownetWorld({ stats }: { stats: WorldStats }) {
   return (
@@ -9,8 +9,8 @@ export default function GrownetWorld({ stats }: { stats: WorldStats }) {
         <div><p className="text-lg font-semibold text-[#6b6475]">Community snapshot</p><h2 id="world-title" className="mt-1 text-3xl font-black text-[#26303f]">GROWNET World</h2></div>
         <p className="max-w-xl text-sm leading-6 text-[#5d6473]">A simple view of community activity. Symbols do not show personal locations or identify individual members.</p>
       </div>
-      <div aria-label="Illustration of households, helping hands, and appreciation stars" className="mt-5 grid grid-cols-3 gap-2 rounded-[8px] bg-[#f7f0ff] p-4 text-center text-3xl text-[#4f6f66] sm:grid-cols-9">
-        {symbols.map((symbol, index) => <span aria-hidden="true" className="rounded-md bg-white/70 py-3" key={`${symbol}-${index}`}>{symbol}</span>)}
+      <div aria-label="Illustration of households, helpers, and appreciation" className="mt-5 grid grid-cols-3 gap-2 rounded-[8px] bg-[#f7f0ff] p-4 text-center text-sm font-bold text-[#4f6f66] sm:grid-cols-9">
+        {symbols.map((symbol, index) => <span aria-hidden="true" className="rounded-md bg-white/70 px-2 py-4" key={`${symbol}-${index}`}>{symbol}</span>)}
       </div>
       <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[["Senior members", stats.seniors], ["Volunteers", stats.volunteers], ["Completed support", stats.completed], ["Positive feedback", stats.appreciation]].map(([label, value]) => (

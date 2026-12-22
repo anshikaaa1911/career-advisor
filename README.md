@@ -217,6 +217,25 @@ and identifies anomaly review candidates. It is batch-only and does not feed
 the application or make live assignments. Setup, commands, and data limits are
 documented in [intelligence-service/README.md](intelligence-service/README.md).
 
+## Phase 7: community analytics and recognition
+
+The dashboard includes an aggregate community snapshot and volunteer recognition
+derived from completed assistance and feedback in the current dataset. It does
+not use recognition to determine eligibility, matching, or SOS priority. In
+MongoDB mode, the dashboard's aggregate data currently comes from the imported
+demo collections; help requests created in the live workflow are not yet
+included in those totals.
+
+## Phase 8: production readiness foundation
+
+Added a multi-stage standalone Next.js container, a GitHub Actions workflow for
+application and Python checks, and focused security, testing, and deployment
+guides: [SECURITY.md](SECURITY.md), [TESTING.md](TESTING.md), and
+[DEPLOYMENT.md](DEPLOYMENT.md). These provide a repeatable build path and
+document controls and remaining review work. They do not certify the system or
+replace provider-backed integration tests, an independent security review, or
+deployment-specific configuration.
+
 Without `MONGODB_URI`, the app falls back to `data/grownet-db.json`.
 
 ## Getting Started
