@@ -12,6 +12,10 @@ test("account input normalizes email and rejects weak or out-of-range values", (
   assert.equal(valid.success, true);
   if (valid.success) assert.equal(valid.data.email, "senior@example.com");
   assert.equal(accountSchema.safeParse({ email: "x", password: "short", role: "admin", age: 17, city: "" }).success, false);
+  assert.equal(accountSchema.safeParse({ email: "provider@example.com", password: "a-long-safe-password", role: "service_provider", age: 40, city: "Pune" }).success, true);
+  assert.equal(accountSchema.safeParse({ email: "admin@example.com", password: "a-long-safe-password", role: "admin", age: 40, city: "Pune" }).success, false);
+  assert.equal(accountSchema.safeParse({ email: "provider@example.com", password: "a-long-safe-password", role: "service_provider", age: 40, city: "Pune" }).success, true);
+  assert.equal(accountSchema.safeParse({ email: "admin@example.com", password: "a-long-safe-password", role: "admin", age: 40, city: "Pune" }).success, false);
 });
 
 test("login and recovery inputs validate email, password, and reset token", () => {

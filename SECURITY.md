@@ -17,3 +17,13 @@
 - Review data minimization, retention, consent, access/deletion requests, backups, and jurisdictional obligations with the responsible privacy/security owners.
 - Add cross-role API integration tests, dependency scanning, secret scanning, and an independent threat-model review.
 - The application has no full production security audit. These notes describe code controls, not a compliance certification.
+
+Administrator accounts cannot be created through public registration. Bootstrap
+one in a controlled operator environment with `MONGODB_URI`,
+`GROWNET_ADMIN_EMAIL`, and `GROWNET_ADMIN_PASSWORD` set, then run
+`npm run db:admin:create`. The bootstrap script stores a scrypt password hash
+and marks that operator account email-verified; protect the invocation
+environment and remove the bootstrap password from it afterward. Service-provider
+accounts can register, but GROWNET does not perform professional license or
+identity verification; senior/family approval remains required before they can
+accept assistance.

@@ -11,6 +11,10 @@
 
 The Python batch pipeline is documented separately at `intelligence-service/README.md`; it is not an online recommendation API.
 
+Provision the first administrator through the controlled `npm run
+db:admin:create` bootstrap documented in `SECURITY.md`. Do not expose admin
+registration as a public signup option.
+
 ## Docker Compose
 
 With Docker Compose installed, create a local `.env` file with a strong random
@@ -31,6 +35,7 @@ configuration before any shared or production deployment.
 - Configure environment variables in the host secret manager. Never copy `.env.local` into an image or repository.
 - Set `APP_ORIGIN` to the canonical HTTPS origin and configure mail delivery, sender domain, and DNS authentication.
 - Restrict Google keys to required APIs and production origins. Keep route and mail credentials server-side.
+- Enable Places API (New) for `GOOGLE_PLACES_API_KEY`; restrict this server-side key to Places API (New). Nearby searches send the user's one-time browser location to Google and are rate-limited.
 - Run seed scripts as a controlled one-time operation; do not seed synthetic records into a production account database.
 - Configure logs, uptime monitoring, database backup/restore drills, and alert ownership before serving real members.
 

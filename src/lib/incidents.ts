@@ -27,20 +27,21 @@ export async function createSosIncident(actor: SessionUser) {
   const recipients: number[] = [];
   for (const user of users) {
     if (user.role === "family" && edges.some((edge) => edge.type === "family" && (edge.userA === actor.user_id && edge.userB === user.user_id || edge.userB === actor.user_id && edge.userA === user.user_id))) recipients.push(user.user_id);
-    if (user.role === "volunteer" && user.availability === "yes" && await isAssistanceEligible(actor.user_id, user.user_id)) recipients.push(user.user_id);
+    if ((user.role === "volunteer" || user.role === "service_provider") && user.availability === "yes" && await isAssistanceEligible(actor.user_id, user.user_id)) recipients.push(user.user_id);
   }
   await notify(recipients, "sos_incident", { sosId: incident.sos_id, seniorId: actor.user_id, city: actor.city });
   return incident;
 }
 
 export async function respondToSos(actor: SessionUser, sosId: number) {
-  if (actor.role !== "family" && actor.role !== "volunteer") return false;
+  if (actor.role !== "family" && actor.role !== "volunteer" && actor.role !== "service_provider") return false;
   const db = await getMongoDb();
   const incident = await db.collection<Incident>("sos").findOne({ sos_id: sosId, status: "open" });
   if (!incident) return false;
   const edge = await db.collection<{ type: string }>("relationships").findOne({ status: "active", $or: [{ userA: incident.senior_id, userB: actor.user_id }, { userB: incident.senior_id, userA: actor.user_id }] });
-  const volunteer = actor.role === "volunteer" ? await db.collection("users").findOne({ user_id: actor.user_id, availability: "yes" }, { projection: { _id: 1 } }) : true;
-  if (!edge || actor.role === "family" && edge.type !== "family" || actor.role === "volunteer" && (!volunteer || !await isAssistanceEligible(incident.senior_id, actor.user_id))) return false;
+  const helper = actor.role === "volunteer" || actor.role === "service_provider" ? await db.collection("users").findOne({ user_id: actor.user_id, availability: "yes" }, { projection: { _id: 1 } }) : true;
+  const eligible = actor.role === "volunteer" || actor.role === "service_provider" ? await isAssistanceEligible(incident.senior_id, actor.user_id) : true;
+  if (!edge || actor.role === "family" && edge.type !== "family" || (actor.role === "volunteer" || actor.role === "service_provider") && (!helper || !eligible)) return false;
   const now = new Date();
   const result = await db.collection<Incident>("sos").updateOne({ sos_id: sosId, status: "open" }, { $set: { status: "responding", responderId: actor.user_id, response_count: 1, updatedAt: now }, $push: { history: { actorId: actor.user_id, action: "responded", createdAt: now } } });
   if (!result.modifiedCount) return false;

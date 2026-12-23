@@ -1,7 +1,7 @@
 # GROWNET
 
 GROWNET is a trust-based community support MVP for senior citizens. It connects
-seniors, family members, and volunteers through role-based UI, mutual contact
+seniors, family members, volunteers, and service providers through role-based UI, mutual contact
 verification, SOS alert simulation, and trust score displays.
 
 ## Folder Structure
@@ -220,11 +220,18 @@ documented in [intelligence-service/README.md](intelligence-service/README.md).
 ## Phase 7: community analytics and recognition
 
 The dashboard includes an aggregate community snapshot and volunteer recognition
-derived from completed assistance and feedback in the current dataset. It does
+derived from completed assistance and optional post-completion feedback. It does
 not use recognition to determine eligibility, matching, or SOS priority. In
-MongoDB mode, the dashboard's aggregate data currently comes from the imported
-demo collections; help requests created in the live workflow are not yet
-included in those totals.
+MongoDB mode, live help-request status totals and helper recognition come from
+the request collection; member and legacy feedback totals still include the
+imported demo collections.
+
+Service providers can register, set availability, request senior/family
+approval, and accept eligible connected requests. Seniors can leave one
+1-to-5 rating after completion; volunteer recognition in MongoDB mode derives
+from completed requests and that optional feedback. Administrator accounts are
+provisioned only through the controlled bootstrap command documented in
+`SECURITY.md`.
 
 ## Phase 8: production readiness foundation
 

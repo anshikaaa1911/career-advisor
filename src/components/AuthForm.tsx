@@ -55,7 +55,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         {signup ? <>
           <label className="grid gap-2 text-lg font-bold text-[#26303f]">Role
             <select value={role} onChange={(event) => setRole(event.target.value)} className="min-h-14 rounded-[8px] border border-[#eadff2] bg-white px-4 text-lg font-normal">
-              <option value="senior">Senior</option><option value="family">Family</option><option value="volunteer">Volunteer</option>
+              <option value="senior">Senior</option><option value="family">Family</option><option value="volunteer">Volunteer</option><option value="service_provider">Service provider</option>
             </select>
           </label>
           <label className="grid gap-2 text-lg font-bold text-[#26303f]">Age

@@ -117,7 +117,7 @@ export async function getMutualConnections(actor: SessionUser, otherId: number) 
 type Approval = { _id: ObjectId; seniorId: number; helperId: number; status: "pending" | "approved" | "rejected" | "revoked" | "suspended"; seniorApproved: boolean; familyRequired: boolean; familyApprovedBy?: number; createdAt: Date; updatedAt: Date; history?: { actorId: number; action: string; status: string; createdAt: Date }[] };
 
 export async function requestAssistanceApproval(actor: SessionUser, seniorEmail: string) {
-  if (actor.role === "senior") return false;
+  if (actor.role !== "volunteer" && actor.role !== "service_provider" && actor.role !== "family") return false;
   const db = await getMongoDb();
   const senior = await db.collection<{ user_id: number; role: UserRole }>("users").findOne({ email: seniorEmail, role: "senior", emailVerified: true });
   if (!senior) return false;

@@ -111,7 +111,7 @@ export async function registerAccount(input: z.infer<typeof accountSchema>): Pro
     city: input.city,
     latitude: 0,
     longitude: 0,
-    availability: input.role === "volunteer" ? "yes" : "NA",
+    availability: input.role === "volunteer" || input.role === "service_provider" ? "yes" : "NA",
   };
   try {
     await users.insertOne(account);

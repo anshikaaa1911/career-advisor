@@ -8,6 +8,7 @@
     "start": "next start",
     "db:seed": "node scripts/generate-dataset.mjs",
     "db:mongo:seed": "node scripts/seed-mongodb.mjs",
+    "db:admin:create": "node --import tsx scripts/bootstrap-admin.ts",
     "lint": "eslint",
     "test": "node --import tsx --test tests/*.test.ts"
   },

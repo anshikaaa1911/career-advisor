@@ -3,7 +3,7 @@ import { z } from "zod";
 export const accountSchema = z.object({
   email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
   password: z.string().min(12).max(128),
-  role: z.enum(["senior", "family", "volunteer"]),
+  role: z.enum(["senior", "family", "volunteer", "service_provider"]),
   age: z.number().int().min(18).max(120),
   city: z.string().trim().min(1).max(100),
 });

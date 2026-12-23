@@ -9,6 +9,8 @@ import LocationPanel from "@/components/LocationPanel";
 import AssistanceCenter from "@/components/AssistanceCenter";
 import CommunityAssistant from "@/components/CommunityAssistant";
 import GrownetWorld from "@/components/GrownetWorld";
+import AdminAnalyticsPanel from "@/components/AdminAnalyticsPanel";
+import NearbyPlacesPanel from "@/components/NearbyPlacesPanel";
 
 type DashboardData = {
   generatedAt: string;
@@ -111,8 +113,10 @@ export default function DashboardClient() {
 
         <TrustConnections role={data.user.role} />
         <LocationPanel role={data.user.role} />
+        <NearbyPlacesPanel />
         <AssistanceCenter role={data.user.role} userId={data.user.id} />
         <CommunityAssistant />
+        {data.user.role === "Admin" ? <AdminAnalyticsPanel /> : null}
         <GrownetWorld stats={{ seniors: data.stats.seniors, volunteers: data.stats.volunteers, completed: data.stats.completedRequests, openRequests: data.stats.openRequests, appreciation: data.stats.appreciation }} />
         {data.user.role === "Volunteer" ? <div className="mt-5"><GamificationPanel stats={data.volunteer} /></div> : null}
 

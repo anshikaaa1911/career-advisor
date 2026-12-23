@@ -10,7 +10,8 @@ type GeoPoint = { type: "Point"; coordinates: [number, number] };
 
 export async function getLocationSettings(actor: SessionUser) {
   const user = await (await getMongoDb()).collection("users").findOne({ user_id: actor.user_id }, { projection: { locationSharingEnabled: 1, locationAudience: 1, locationUpdatedAt: 1, availability: 1 } });
-  return { enabled: user?.locationSharingEnabled === true, allowedUserIds: user?.locationAudience ?? [], updatedAt: user?.locationUpdatedAt ?? null, available: actor.role === "volunteer" && user?.availability === "yes" };
+  const helper = actor.role === "volunteer" || actor.role === "service_provider";
+  return { enabled: user?.locationSharingEnabled === true, allowedUserIds: user?.locationAudience ?? [], updatedAt: user?.locationUpdatedAt ?? null, available: helper && user?.availability === "yes" };
 }
 
 export async function updateLocationSettings(actor: SessionUser, input: z.infer<typeof locationUpdateSchema>) {
@@ -32,12 +33,12 @@ export async function updateLocationSettings(actor: SessionUser, input: z.infer<
     const longitude = Math.round(input.longitude! * 10_000) / 10_000;
     const location: GeoPoint = { type: "Point", coordinates: [longitude, latitude] };
     const update: Record<string, unknown> = { location, locationSharingEnabled: true, locationAudience: allowedUserIds, locationUpdatedAt: new Date() };
-    if (actor.role === "volunteer" && input.available !== undefined) update.availability = input.available ? "yes" : "no";
+    if ((actor.role === "volunteer" || actor.role === "service_provider") && input.available !== undefined) update.availability = input.available ? "yes" : "no";
     await users.updateOne({ user_id: actor.user_id }, { $set: update });
     return true;
   }
   const update: Record<string, unknown> = { locationSharingEnabled: false, locationAudience: [], locationUpdatedAt: new Date() };
-  if (actor.role === "volunteer") update.availability = "no";
+  if (actor.role === "volunteer" || actor.role === "service_provider") update.availability = "no";
   await users.updateOne({ user_id: actor.user_id }, { $set: update, $unset: { location: "" } });
   return true;
 }

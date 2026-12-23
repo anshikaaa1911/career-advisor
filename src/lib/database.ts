@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { WithId } from "mongodb";
 import { getMongoDb, isMongoConfigured } from "./mongodb";
 
-export type UserRole = "senior" | "family" | "volunteer";
+export type UserRole = "senior" | "family" | "volunteer" | "service_provider" | "admin";
 
 export type User = {
   user_id: number;
@@ -155,7 +155,7 @@ export async function createUser(input: {
       city: input.city,
       latitude: 0,
       longitude: 0,
-      availability: input.role === "volunteer" ? "yes" : "NA",
+      availability: input.role === "volunteer" || input.role === "service_provider" ? "yes" : "NA",
     };
 
     await db.collection<User>("users").insertOne(user);
@@ -170,7 +170,7 @@ export async function createUser(input: {
     city: input.city,
     latitude: 0,
     longitude: 0,
-    availability: input.role === "volunteer" ? "yes" : "NA",
+    availability: input.role === "volunteer" || input.role === "service_provider" ? "yes" : "NA",
   };
 
   database.users.push(user);
@@ -264,7 +264,34 @@ function buildDashboardData(database: GrownetDatabase, userId = 1) {
 }
 
 export async function getDashboardData(userId = 1) {
-  return buildDashboardData(await getDatabase(), userId);
+  const database = await getDatabase();
+  const dashboard = buildDashboardData(database, userId);
+  if (isMongoConfigured() && (dashboard.user.role === "Volunteer" || dashboard.user.role === "Service_provider")) {
+    const result = await (await getMongoDb()).collection("help_requests").aggregate<{
+      _id: null; completed: number; points: number; recognition: number;
+    }>([
+      { $match: { helperId: userId, status: "completed" } },
+      { $group: {
+        _id: null,
+        completed: { $sum: 1 },
+        points: { $sum: { $add: [100, { $multiply: [{ $ifNull: ["$feedback.rating", 0] }, 20] }] } },
+        recognition: { $sum: { $cond: [{ $gte: [{ $ifNull: ["$feedback.rating", 0] }, 4] }, 1, 0] } },
+      } },
+    ]).next();
+    const completed = result?.completed ?? 0;
+    dashboard.volunteer = {
+      points: result?.points ?? 0,
+      nextBadgeProgress: Math.min(100, Math.round((completed / 5) * 100)),
+      completedAssistance: completed,
+      recognitionCount: result?.recognition ?? 0,
+      badges: [
+        ...(completed >= 1 ? ["Helper"] : []),
+        ...(completed >= 5 ? ["Super Helper"] : []),
+        ...(completed >= 20 ? ["Guardian"] : []),
+      ],
+    };
+  }
+  return dashboard;
 }
 
 async function createMongoSosAlert(seniorId = 1) {
